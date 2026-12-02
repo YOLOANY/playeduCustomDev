@@ -8,28 +8,12 @@ GitHub 仓库：[`YOLOANY/playeduCustomDev`](https://github.com/YOLOANY/playeduC
 
 ## 二次开发功能
 
-### 学习轨迹
+### 学习轨迹、分页与界面
 
-- 当前登录学员查看自己的已完成课时。
-- 展示课程名称、课时名称、课时类型和完成时间。
-- 按完成时间倒序排列，并按 `YYYY-MM` 年月分组。
-- 后端同时返回当前页记录和完成记录总数。
-- 学员 ID 由后端登录上下文获取，不信任前端传入的 `userId`。
-- 没有记录时展示空状态。
-
-### 分页加载
-
-- 默认每页 20 条，首次进入加载第一页。
-- 点击“加载更多”后保留旧记录，并追加下一页。
-- 加载期间防止重复点击。
-- 全部加载后显示“没有更多了”。
-
-### H5 界面优化
-
-- 学习轨迹返回栏固定在顶部，滚动后仍可直接返回。
-- “我的 → 更多”弹层中，切换部门、学习轨迹、更换头像、修改密码位于同一个白色卡片。
-- 退出登录保留下方独立卡片。
-- 保留原项目的文字、样式风格和既有操作逻辑。
+- 当前登录学员查看本人已完成课时：课程名称、课时名称、课时类型和完成时间，按完成时间倒序并按 `YYYY-MM` 年月分组。
+- 后端同时返回当前页记录和同条件完成记录总数；学员 ID 只从登录上下文获取，不信任前端传入的 `userId`；无记录展示空状态。
+- 默认每页 20 条，“加载更多”保留旧记录并追加下一页，加载期间防重复点击，全部加载后显示“没有更多了”。
+- 返回栏固定顶部；“我的 → 更多”弹层中切换部门、学习轨迹、更换头像、修改密码位于同一白色卡片，退出登录为下方独立卡片；保留原项目文字、样式和既有操作逻辑。
 
 ### 管理员学员管理
 
@@ -237,92 +221,15 @@ docker/mysql/upgrade/20261119_user_course_favorites.sql
 
 ## 主要改动位置
 
-后端：
-
-```text
-playedu-api/playedu-api/src/main/java/xyz/playedu/api/controller/frontend/UserController.java
-playedu-api/playedu-course/src/main/java/xyz/playedu/course/domain/UserLearningTrack.java
-playedu-api/playedu-course/src/main/java/xyz/playedu/course/mapper/UserCourseHourRecordMapper.java
-playedu-api/playedu-course/src/main/java/xyz/playedu/course/service/UserCourseHourRecordService.java
-playedu-api/playedu-course/src/main/java/xyz/playedu/course/service/impl/UserCourseHourRecordServiceImpl.java
-playedu-api/playedu-course/src/main/resources/mapper/UserCourseHourRecordMapper.xml
-```
-
-H5 学员端：
-
-```text
-playedu-h5/src/api/user.ts
-playedu-h5/src/pages/learning-tracks/index.tsx
-playedu-h5/src/pages/learning-tracks/index.module.scss
-playedu-h5/src/pages/member/index.tsx
-playedu-h5/src/pages/member/index.module.scss
-playedu-h5/src/routes/index.tsx
-playedu-h5/src/playedu.d.ts
-```
-
-管理后台：
-
-```text
-playedu-admin/src/pages/member/index.tsx
-playedu-admin/src/pages/member/compenents/create.tsx
-playedu-admin/src/pages/member/compenents/update.tsx
-playedu-admin/src/pages/member/index.module.less
-playedu-admin/src/api/user.ts
-```
-
-学员管理后端：
-
-```text
-playedu-api/playedu-api/src/main/java/xyz/playedu/api/request/backend/UserRequest.java
-playedu-api/playedu-common/src/main/java/xyz/playedu/common/domain/User.java
-playedu-api/playedu-common/src/main/java/xyz/playedu/common/service/impl/UserServiceImpl.java
-playedu-api/playedu-common/src/main/java/xyz/playedu/common/util/IdCardCrypto.java
-playedu-api/playedu-common/src/main/java/xyz/playedu/common/util/IdCardValidator.java
-playedu-api/playedu-common/src/main/java/xyz/playedu/common/constant/BPermissionConstant.java
-playedu-api/playedu-common/src/main/resources/mapper/UserMapper.xml
-playedu-api/playedu-course/src/main/resources/mapper/UserCourseRecordMapper.xml
-playedu-api/playedu-system/src/main/java/xyz/playedu/system/aspectj/AdminLogAspect.java
-```
-
-培训学分后端：
-
-```text
-playedu-api/playedu-api/src/main/java/xyz/playedu/api/service/UserCourseHourCompletionService.java
-playedu-api/playedu-api/src/main/java/xyz/playedu/api/service/CreditSemesterService.java
-playedu-api/playedu-api/src/main/java/xyz/playedu/api/listener/UserCreditRecordListener.java
-playedu-api/playedu-api/src/main/java/xyz/playedu/api/controller/frontend/UserController.java
-playedu-api/playedu-api/src/main/java/xyz/playedu/api/controller/backend/UserController.java
-playedu-api/playedu-api/src/main/java/xyz/playedu/api/controller/backend/DepartmentController.java
-playedu-api/playedu-course/src/main/java/xyz/playedu/course/domain/UserCreditRecord.java
-playedu-api/playedu-course/src/main/java/xyz/playedu/course/service/UserCreditRecordService.java
-playedu-api/playedu-course/src/main/java/xyz/playedu/course/service/CreditStatisticsService.java
-playedu-api/playedu-course/src/main/resources/mapper/UserCreditRecordMapper.xml
-playedu-api/playedu-course/src/main/resources/mapper/CreditStatisticsMapper.xml
-```
-
-培训学分前端：
-
-```text
-playedu-h5/src/pages/my-credits/index.tsx
-playedu-h5/src/api/user.ts
-playedu-admin/src/pages/member/credits.tsx
-playedu-admin/src/pages/course/compenents/hours.tsx
-playedu-admin/src/pages/course/compenents/hour-update.tsx
-playedu-admin/src/api/course-hour.ts
-```
-
-数据库升级与旧数据迁移：
-
-```text
-docker/mysql/upgrade/20261105_add_mobile_to_users.sql
-docker/mysql/upgrade/20261110_encrypt_id_card.sql
-docker/mysql/upgrade/20261117_training_credits_schema.sql
-docker/mysql/upgrade/20261117_training_credits_precheck.sql
-docker/mysql/upgrade/20261117_training_credits_backfill.sql
-docker/mysql/upgrade/20261117_training_credits_verify.sql
-docker/mysql/upgrade/20261119_user_course_favorites.sql
-playedu-api/playedu-system/src/main/java/xyz/playedu/system/checks/IdCardMigrationRunner.java
-```
+| 模块 | 关键文件 |
+| --- | --- |
+| 学习轨迹后端 | `playedu-api/.../frontend/UserController.java`<br>`playedu-course/.../domain/UserLearningTrack.java`<br>`.../mapper/UserCourseHourRecordMapper.java` 与 `.xml`<br>`.../service/UserCourseHourRecordService.java` 及 `impl/UserCourseHourRecordServiceImpl.java` |
+| H5 学员端 | `playedu-h5/src/api/user.ts`<br>`pages/learning-tracks/`、`pages/member/` 的 `index.tsx` 与样式<br>`src/routes/index.tsx`、`src/playedu.d.ts` |
+| 管理后台（学员） | `playedu-admin/src/pages/member/index.tsx`<br>`member/compenents/create.tsx`、`update.tsx`<br>`member/index.module.less`、`src/api/user.ts` |
+| 学员管理后端 | `playedu-api/.../request/backend/UserRequest.java`<br>`playedu-common/.../domain/User.java`、`service/impl/UserServiceImpl.java`<br>`util/IdCardCrypto.java`、`util/IdCardValidator.java`<br>`constant/BPermissionConstant.java`、`mapper/UserMapper.xml`<br>`playedu-course/.../mapper/UserCourseRecordMapper.xml`<br>`playedu-system/.../aspectj/AdminLogAspect.java` |
+| 培训学分后端 | `playedu-api/.../service/UserCourseHourCompletionService.java`、`CreditSemesterService.java`<br>`.../listener/UserCreditRecordListener.java`<br>`.../controller/frontend/UserController.java`、`controller/backend/UserController.java`、`DepartmentController.java`<br>`playedu-course/.../domain/UserCreditRecord.java`<br>`.../service/UserCreditRecordService.java`、`CreditStatisticsService.java`<br>`.../mapper/UserCreditRecordMapper.xml`、`CreditStatisticsMapper.xml` |
+| 培训学分前端 | `playedu-h5/src/pages/my-credits/index.tsx`、`src/api/user.ts`<br>`playedu-admin/src/pages/member/credits.tsx`<br>`pages/course/compenents/hours.tsx`、`hour-update.tsx`、`src/api/course-hour.ts` |
+| SQL 升级与迁移 | `docker/mysql/upgrade/20261105_add_mobile_to_users.sql`<br>`20261110_encrypt_id_card.sql`<br>`20261117_training_credits_schema/precheck/backfill/verify.sql`<br>`20261119_user_course_favorites.sql`<br>`playedu-system/.../checks/IdCardMigrationRunner.java` |
 
 ## 技术栈
 
